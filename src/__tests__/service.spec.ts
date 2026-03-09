@@ -21,6 +21,11 @@ describe("Service", () => {
         }));
     });
 
+    it("should throw error when url is empty", () => {
+        const service = new TestService(client);
+        expect(() => service.testCreateBaseUrl("")).toThrow("Endpoint URL must be provided.");
+    });
+
     it("should replace -live with -test for non-LIVE environments", () => {
         const service = new TestService(client);
         const url = "https://pal-live.adyen.com/pal/servlet/";
@@ -425,4 +430,4 @@ describe("Service", () => {
     });
 
 
-});  
+});    
