@@ -24,7 +24,11 @@ module.exports = {
         "js"
     ],
     coveragePathIgnorePatterns: [
-        "<rootDir>/src/typings"
+        "<rootDir>/src/typings",
+        "<rootDir>/src/services/management",
+        "<rootDir>/src/services/legalEntityManagement",
+        "<rootDir>/src/services/balancePlatform",
+        "<rootDir>/src/services/transfers",
     ],
     setupFiles: ["<rootDir>config.ts", "dotenv/config"],
     testMatch: [
