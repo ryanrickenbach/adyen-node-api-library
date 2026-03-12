@@ -145,4 +145,69 @@ describe("HMAC Validator", function (): void {
         expect(isValid).toBeTruthy;
     });
 
+    describe("validateBankingHMAC edge cases", () => {
+        it("should return true for valid Banking HMAC", () => {
+            const data = readFileSync("./src/__mocks__/notification/accountHolderCreated.json", "utf8");
+            const hmacKey = "11223344D785FBAE710E7F943F307971BB61B21281C98C9129B3D4018A57B2EB";
+            const hmacSign = hmacValidator.calculateHmacSignature(data, hmacKey);
+            // Note: validateBankingHMAC has swapped parameter semantics (signature, key, data)
+            const isValid = hmacValidator.validateBankingHMAC(hmacSign, hmacKey, data);
+            expect(isValid).toBeTruthy();
+        });
+
+        it("should return false for wrong Banking HMAC", () => {
+            const data = readFileSync("./src/__mocks__/notification/accountHolderCreated.json", "utf8");
+            const hmacKey = "11223344D785FBAE710E7F943F307971BB61B21281C98C9129B3D4018A57B2EB";
+            const isValid = hmacValidator.validateBankingHMAC("wrongSignature==", hmacKey, data);
+            expect(isValid).toBeFalsy();
+        });
+
+        it("should return false for length-mismatch Banking HMAC", () => {
+            const data = readFileSync("./src/__mocks__/notification/accountHolderCreated.json", "utf8");
+            const hmacKey = "11223344D785FBAE710E7F943F307971BB61B21281C98C9129B3D4018A57B2EB";
+            const isValid = hmacValidator.validateBankingHMAC("short", hmacKey, data);
+            expect(isValid).toBeFalsy();
+        });
+    });
+
+    describe("validateHMACSignature edge cases", () => {
+        it("should return false when hmacSignature is undefined", () => {
+            const hmacKey = "11223344D785FBAE710E7F943F307971BB61B21281C98C9129B3D4018A57B2EB";
+            const isValid = hmacValidator.validateHMACSignature(hmacKey, undefined as unknown as string, "test data");
+            expect(isValid).toBeFalsy();
+        });
+
+        it("should return false when hmacSignature is null", () => {
+            const hmacKey = "11223344D785FBAE710E7F943F307971BB61B21281C98C9129B3D4018A57B2EB";
+            const isValid = hmacValidator.validateHMACSignature(hmacKey, null as unknown as string, "test data");
+            expect(isValid).toBeFalsy();
+        });
+
+        it("should return false when hmacSignature has different length than expected", () => {
+            const hmacKey = "11223344D785FBAE710E7F943F307971BB61B21281C98C9129B3D4018A57B2EB";
+            const isValid = hmacValidator.validateHMACSignature(hmacKey, "shortSignature", "test data");
+            expect(isValid).toBeFalsy();
+        });
+    });
+
+    describe("validateHMAC edge cases", () => {
+        it("should return false when HMAC signature has different length than expected", () => {
+            const shortSignatureItem: NotificationRequestItem = {
+                pspReference: "pspReference",
+                originalReference: "originalReference",
+                merchantAccountCode: "merchantAccount",
+                merchantReference: "reference",
+                amount: { currency: "EUR", value: 1000 },
+                eventCode: NotificationRequestItem.EventCodeEnum.ReportAvailable,
+                eventDate: "2019-09-21T11:45:24.637Z",
+                paymentMethod: "VISA",
+                reason: "reason",
+                success: NotificationRequestItem.SuccessEnum.True,
+                additionalData: { [ApiConstants.HMAC_SIGNATURE]: "short" },
+            };
+            const result = hmacValidator.validateHMAC(shortSignatureItem, key);
+            expect(result).toBeFalsy();
+        });
+    });
+
 });
