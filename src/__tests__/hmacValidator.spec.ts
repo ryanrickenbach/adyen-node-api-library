@@ -145,4 +145,47 @@ describe("HMAC Validator", function (): void {
         expect(isValid).toBeTruthy;
     });
 
+    describe("length-mismatch branches", () => {
+        it("should return false from validateBankingHMAC when lengths differ", () => {
+            const result = hmacValidator.validateBankingHMAC("short", key, "some payload");
+            expect(result).toBe(false);
+        });
+
+        it("should return false from validateHMACSignature when signature length differs from expected", () => {
+            const hmacKey = "11223344D785FBAE710E7F943F307971BB61B21281C98C9129B3D4018A57B2EB";
+            const result = hmacValidator.validateHMACSignature(hmacKey, "short", "some payload");
+            expect(result).toBe(false);
+        });
+
+        it("should return false from validateHMAC when additionalData signature has different length", () => {
+            const item: NotificationRequestItem = {
+                pspReference: "pspReference",
+                originalReference: "originalReference",
+                merchantAccountCode: "merchantAccount",
+                merchantReference: "reference",
+                amount: { currency: "EUR", value: 1000 },
+                eventCode: NotificationRequestItem.EventCodeEnum.ReportAvailable,
+                eventDate: "2019-09-21T11:45:24.637Z",
+                paymentMethod: "VISA",
+                reason: "reason",
+                success: NotificationRequestItem.SuccessEnum.True,
+                additionalData: { [ApiConstants.HMAC_SIGNATURE]: "x" },
+            };
+            const result = hmacValidator.validateHMAC(item, key);
+            expect(result).toBe(false);
+        });
+    });
+
+    describe("getDataToSign edge cases", () => {
+        it("should handle empty string values in key-value pairs", () => {
+            const data = hmacValidator.getDataToSign({ a: "", b: "value" });
+            expect(data).toEqual("a:b::value");
+        });
+
+        it("should handle single key-value pair", () => {
+            const data = hmacValidator.getDataToSign({ key: "val" });
+            expect(data).toEqual("key:val");
+        });
+    });
+
 });
