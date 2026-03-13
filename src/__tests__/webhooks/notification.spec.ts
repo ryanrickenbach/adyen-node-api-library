@@ -6,7 +6,7 @@ import refundFalse from "../../__mocks__/notification/refundFalse.json";
 
 // requests
 import NotificationRequest from "../../notification/notificationRequest";
-import { Notification, NotificationRequestItem } from "../../typings/notification/models";
+import { Notification, NotificationItem, NotificationRequestItem } from "../../typings/notification/models";
 import NotificationEnum = NotificationRequestItem.EventCodeEnum;
 import SuccessEnum = NotificationRequestItem.SuccessEnum;
 
@@ -142,6 +142,26 @@ describe("Notification Tests", function (): void {
 
     });
     
+});
+
+describe("NotificationRequest with empty/missing notificationItems", () => {
+    it("should return undefined when notificationItems is missing", () => {
+        const notificationRequest = new NotificationRequest({
+            live: "false",
+            notificationItems: undefined as unknown as NotificationItem[],
+        } as unknown as Notification);
+
+        expect(notificationRequest.notificationItems).toBeUndefined();
+    });
+
+    it("should return empty array when notificationItems is empty array", () => {
+        const notificationRequest = new NotificationRequest({
+            live: "false",
+            notificationItems: [],
+        } as unknown as Notification);
+
+        expect(notificationRequest.notificationItems).toEqual([]);
+    });
 });
 
 describe("NotificationRequestItem.additionalData", () => {

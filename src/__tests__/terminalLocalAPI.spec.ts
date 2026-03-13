@@ -43,6 +43,24 @@ describe("Terminal Local API", (): void => {
         expect(terminalApiResponse.SaleToPOIResponse?.MessageHeader).toBeDefined();
     });
 
+    test("should return empty TerminalApiResponse when jsonResponse is falsy", async (): Promise<void> => {
+        scope.post("/").reply(200, "");
+        const terminalAPIPaymentRequest = createTerminalAPIPaymentRequest();
+
+        const securityKey: terminal.SecurityKey = {
+            AdyenCryptoVersion: 0,
+            KeyIdentifier: "CryptoKeyIdentifier12345",
+            KeyVersion: 0,
+            Passphrase: "p@ssw0rd123456",
+        };
+
+        const terminalApiResponse: terminal.TerminalApiResponse =
+            await terminalLocalAPI.request(terminalAPIPaymentRequest, securityKey);
+
+        expect(terminalApiResponse).toBeDefined();
+        expect(terminalApiResponse.SaleToPOIResponse).toBeUndefined();
+    });
+
     test("should return NexoCryptoException", async (): Promise<void> => {
         scope.post("/").reply(200, wrongEncRes);
         const terminalAPIPaymentRequest = createTerminalAPIPaymentRequest();
